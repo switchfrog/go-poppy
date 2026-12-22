@@ -1,0 +1,646 @@
+{
+  "version": 1,
+  "protocol_version": "1.0",
+  "vectors": [
+    {
+      "id": "minimal",
+      "valid": true,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        }
+      }
+    },
+    {
+      "id": "guest-web",
+      "valid": true,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "protocol_version": "1.0",
+        "web": {},
+        "apis": []
+      }
+    },
+    {
+      "id": "browser-join",
+      "valid": true,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test",
+          "logo_uri": "https://example.test/logo.png"
+        },
+        "web": {
+          "browser_session_endpoint": "https://example.test/join",
+          "unscoped": true
+        }
+      }
+    },
+    {
+      "id": "api-only",
+      "valid": true,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "web": {
+          "disabled": true
+        },
+        "apis": [
+          {
+            "type": "openapi",
+            "url": "https://example.test/openapi.json",
+            "description": "Catalog"
+          },
+          {
+            "type": "mcp",
+            "url": "https://api.example.test/mcp",
+            "description": "Search"
+          }
+        ]
+      }
+    },
+    {
+      "id": "oauth",
+      "valid": true,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "oauth": {
+          "issuer": "https://auth.example.test/shop",
+          "scopes_supported": ["orders:read", "orders:write", "a!#$%&'()*+,-./:;<=>?@[]^_`{|}~"]
+        }
+      }
+    },
+    {
+      "id": "disabled-sign-in",
+      "valid": true,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "oauth": {
+          "issuer": "https://auth.example.test/shop",
+          "disabled": true
+        }
+      }
+    },
+    {
+      "id": "custom-hosts",
+      "valid": true,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", "SHOP.EXAMPLE.TEST:8443", "127.0.0.1:3000"]
+      }
+    },
+    {
+      "id": "missing-organization",
+      "valid": false,
+      "config": {}
+    },
+    {
+      "id": "blank-name",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": " ",
+          "domain": "example.test"
+        }
+      }
+    },
+    {
+      "id": "missing-domain",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example"
+        }
+      }
+    },
+    {
+      "id": "invalid-domain",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test."
+        }
+      }
+    },
+    {
+      "id": "http-logo",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test",
+          "logo_uri": "http://example.test/logo"
+        }
+      }
+    },
+    {
+      "id": "old-version",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "protocol_version": "0.4"
+      }
+    },
+    {
+      "id": "numeric-version",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "protocol_version": 1
+      }
+    },
+    {
+      "id": "no-channel",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "web": {
+          "disabled": true
+        },
+        "apis": []
+      }
+    },
+    {
+      "id": "empty-web-value",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "web": null,
+        "apis": []
+      }
+    },
+    {
+      "id": "unscoped-without-join",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "web": {
+          "unscoped": true
+        }
+      }
+    },
+    {
+      "id": "disabled-with-join",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "apis": [
+          {
+            "type": "openapi",
+            "url": "https://example.test/openapi.json",
+            "description": "Catalog"
+          }
+        ],
+        "web": {
+          "disabled": true,
+          "browser_session_endpoint": "https://example.test/join"
+        }
+      }
+    },
+    {
+      "id": "relative-join",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "web": {
+          "browser_session_endpoint": "/join"
+        }
+      }
+    },
+    {
+      "id": "credentials-join",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "web": {
+          "browser_session_endpoint": "https://user@example.test/join"
+        }
+      }
+    },
+    {
+      "id": "missing-description",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "apis": [
+          {
+            "type": "openapi",
+            "url": "https://example.test/openapi.json"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-config-api",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "apis": [
+          {
+            "type": "graphql",
+            "url": "https://example.test/openapi.json",
+            "description": "Catalog"
+          }
+        ]
+      }
+    },
+    {
+      "id": "http-api",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "apis": [
+          {
+            "type": "openapi",
+            "url": "http://api.example.test",
+            "description": "Catalog"
+          }
+        ]
+      }
+    },
+    {
+      "id": "credentials-api",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "apis": [
+          {
+            "type": "openapi",
+            "url": "https://user:pass@example.test/orders",
+            "description": "Catalog"
+          }
+        ]
+      }
+    },
+    {
+      "id": "malformed-api",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "apis": [
+          {
+            "type": "openapi",
+            "url": "https://a..test",
+            "description": "Catalog"
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing-issuer",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "oauth": {}
+      }
+    },
+    {
+      "id": "http-issuer",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "oauth": {
+          "issuer": "http://auth.example.test"
+        }
+      }
+    },
+    {
+      "id": "credentials-issuer",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "oauth": {
+          "issuer": "https://user@auth.example.test"
+        }
+      }
+    },
+    {
+      "id": "issuer-query",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "oauth": {
+          "issuer": "https://auth.example.test/shop?x=1"
+        }
+      }
+    },
+    {
+      "id": "issuer-fragment",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "oauth": {
+          "issuer": "https://auth.example.test/shop#id"
+        }
+      }
+    },
+    {
+      "id": "hosts-not-array",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": "example.test"
+      }
+    },
+    {
+      "id": "scope-empty",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "oauth": {
+          "issuer": "https://auth.example.test/shop",
+          "scopes_supported": [""]
+        }
+      }
+    },
+    {
+      "id": "scope-space",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "oauth": {
+          "issuer": "https://auth.example.test/shop",
+          "scopes_supported": ["bad scope"]
+        }
+      }
+    },
+    {
+      "id": "scope-quote",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "oauth": {
+          "issuer": "https://auth.example.test/shop",
+          "scopes_supported": ["bad\"scope"]
+        }
+      }
+    },
+    {
+      "id": "scope-slash",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "oauth": {
+          "issuer": "https://auth.example.test/shop",
+          "scopes_supported": ["bad\\scope"]
+        }
+      }
+    },
+    {
+      "id": "scope-unicode",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "oauth": {
+          "issuer": "https://auth.example.test/shop",
+          "scopes_supported": ["café"]
+        }
+      }
+    },
+    {
+      "id": "scope-newline",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "oauth": {
+          "issuer": "https://auth.example.test/shop",
+          "scopes_supported": ["orders\nread"]
+        }
+      }
+    },
+    {
+      "id": "host-wildcard",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", "*.example.test"]
+      }
+    },
+    {
+      "id": "host-scheme",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", "https://example.test"]
+      }
+    },
+    {
+      "id": "host-localhost",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", "localhost"]
+      }
+    },
+    {
+      "id": "host-empty",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", ""]
+      }
+    },
+    {
+      "id": "host-path",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", "example.test/"]
+      }
+    },
+    {
+      "id": "host-dot",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", "example.test."]
+      }
+    },
+    {
+      "id": "host-label",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", "a..test"]
+      }
+    },
+    {
+      "id": "host-hyphen",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", "-a.test"]
+      }
+    },
+    {
+      "id": "host-overflow",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", "example.test:65536"]
+      }
+    },
+    {
+      "id": "host-zero",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", "example.test:0"]
+      }
+    },
+    {
+      "id": "host-leading",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", "example.test:0443"]
+      }
+    },
+    {
+      "id": "host-default",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", "example.test:443"]
+      }
+    },
+    {
+      "id": "host-double",
+      "valid": false,
+      "config": {
+        "organization": {
+          "name": "Example",
+          "domain": "example.test"
+        },
+        "hosts": ["example.test", "example.test:8443:443"]
+      }
+    }
+  ]
+}
