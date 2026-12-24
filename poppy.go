@@ -1,5 +1,6 @@
-// Package poppy serves Personal Agent Protocol 1.0 discovery and RFC 9728
-// protected resource metadata. It does not implement sessions or sign-in.
+// Package poppy serves Personal Agent Protocol 1.0 discovery at /.well-known/poppy.json
+// and RFC 9728 OAuth protected resource metadata with net/http.
+// It does not implement sessions or sign-in.
 package poppy
 
 import (

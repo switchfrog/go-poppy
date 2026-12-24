@@ -55,9 +55,27 @@ Wrap CORS middleware outside `d.Middleware` so it can attach headers and answer 
 The middleware wraps any `http.Handler`, including `*http.ServeMux`, chi, gorilla/mux, Echo, and Gin. For explicit route registration, or to publish `OAuth` in `poppy.json` while your own handler serves `/.well-known/oauth-protected-resource`, mount `d.Handler()` only on the paths Poppy should own:
 
 ```go
-mux.Handle("GET "+poppy.DiscoveryPath, d.Handler())
-// Omit if another handler already serves OAuth metadata.
-mux.Handle("GET "+poppy.OAuthPath, d.Handler())
+package main
+
+import (
+    "net/http"
+
+    "github.com/switchfrog/go-poppy"
+)
+
+func registerPoppy(mux *http.ServeMux) error {
+    d, err := poppy.New(poppy.Config{
+        Organization: poppy.Organization{Name: "Example", Domain: "example.com"},
+        OAuth:        &poppy.OAuth{Issuer: "https://auth.example.com"},
+    })
+    if err != nil {
+        return err
+    }
+    mux.Handle("GET "+poppy.DiscoveryPath, d.Handler())
+    // Omit if another handler already serves /.well-known/oauth-protected-resource.
+    mux.Handle("GET "+poppy.OAuthPath, d.Handler())
+    return nil
+}
 ```
 
 In Go 1.22's `http.ServeMux`, `"GET "` matches both `GET` and `HEAD` and coexists with a `"GET /"` route without pattern conflicts; other methods on those paths are handled by your router rather than Poppy's JSON `405`. On Echo or Gin, mount `echo.WrapHandler(d.Handler())` or `gin.WrapH(d.Handler())` on `GET` and `HEAD`.
@@ -67,17 +85,23 @@ In Go 1.22's `http.ServeMux`, `"GET "` matches both `GET` and `HEAD` and coexist
 If you run an OAuth issuer, configure `OAuth`:
 
 ```go
-personalData := true
-cfg := poppy.Config{
-    Organization: poppy.Organization{Name: "Example", Domain: "example.com"},
-    OAuth: &poppy.OAuth{
-        Issuer:          "https://auth.example.com",
-        ScopesSupported: []string{"orders:read"},
-        Scopes:          map[string]string{"orders:read": "Read your orders"},
-        ScopeHints: map[string]poppy.ScopeHint{
-            "orders:read": {Changes: "none", PersonalData: &personalData},
+package main
+
+import "github.com/switchfrog/go-poppy"
+
+func newOAuthDiscovery() (*poppy.Discovery, error) {
+    personalData := true
+    return poppy.New(poppy.Config{
+        Organization: poppy.Organization{Name: "Example", Domain: "example.com"},
+        OAuth: &poppy.OAuth{
+            Issuer:          "https://auth.example.com",
+            ScopesSupported: []string{"orders:read"},
+            Scopes:          map[string]string{"orders:read": "Read your orders"},
+            ScopeHints: map[string]poppy.ScopeHint{
+                "orders:read": {Changes: "none", PersonalData: &personalData},
+            },
         },
-    },
+    })
 }
 ```
 
@@ -90,27 +114,40 @@ Human-readable `Scopes` descriptions and `ScopeHints` (`Changes` of `"none"`, `"
 Only advertise endpoints you already operate:
 
 ```go
-Web: poppy.Web{BrowserSessionEndpoint: "https://example.com/join"},
-APIs: []poppy.API{
-    {Type: "openapi", URL: "https://example.com/openapi.json", Description: "Track orders"},
-    {Type: "mcp", URL: "https://example.com/mcp", Description: "Search the catalog"},
-},
-Agent: &poppy.Agent{
-    Protocols: []poppy.Protocol{
-        {Type: "poppy", Endpoint: "https://example.com/chat", Description: "Arrange returns"},
-    },
-},
-Tasks: &poppy.Tasks{Endpoint: "https://example.com/tasks"},
-Extensions: map[string][]json.RawMessage{
-    "example.com/gift-wrap": {json.RawMessage(`{"version":"1","endpoint":"https://example.com/wrap"}`)},
-},
+package main
+
+import (
+    "encoding/json"
+
+    "github.com/switchfrog/go-poppy"
+)
+
+func newChannelDiscovery() (*poppy.Discovery, error) {
+    return poppy.New(poppy.Config{
+        Organization: poppy.Organization{Name: "Example", Domain: "example.com"},
+        Web:          poppy.Web{BrowserSessionEndpoint: "https://example.com/join"},
+        APIs: []poppy.API{
+            {Type: "openapi", URL: "https://example.com/openapi.json", Description: "Track orders"},
+            {Type: "mcp", URL: "https://example.com/mcp", Description: "Search the catalog"},
+        },
+        Agent: &poppy.Agent{
+            Protocols: []poppy.Protocol{
+                {Type: "poppy", Endpoint: "https://example.com/chat", Description: "Arrange returns"},
+            },
+        },
+        Tasks: &poppy.Tasks{Endpoint: "https://example.com/tasks"},
+        Extensions: map[string][]json.RawMessage{
+            "example.com/gift-wrap": {json.RawMessage(`{"version":"1","endpoint":"https://example.com/wrap"}`)},
+        },
+    })
+}
 ```
 
 Optional `Organization.LogoURI` and all endpoint URLs must use `https://` without credentials, `:443`, or fragments, and `OAuth.Issuer` and `Web.BrowserSessionEndpoint` cannot include query strings. When combining browser join with `OAuth`, support `poppy:browser-sign-in` at your issuer. Set `Web.Unscoped: true` only when browser join grants full account access rather than scoped permissions. Setting `Web.Disabled: true` requires at least one `APIs` entry or `Agent` and no browser join endpoint.
 
 `Protocol.Access` (`"session"` or `"signed_in"`) applies only to `"poppy"` agent protocols, where `"signed_in"` requires enabled `OAuth`. A `"ucp"` agent protocol requires a single allowed host, `Endpoint` set to `https://<host>/.well-known/ucp`, and a `"ucp"` entry in `Extensions`.
 
-Import `encoding/json` for `Extensions`. Built-in names are `"browser-control"`, `"disclosures"`, `"links"`, `"mediated-sign-in"`, `"operations"`, and `"ucp"`; custom extensions use a lowercase domain prefix (`example.com/name`, no port). `"mediated-sign-in"` requires enabled `OAuth` (v1 needs non-empty `fields` and `scopes`), while `"browser-control"` v1 and `"operations"` v3 with an `"endpoint"` require `Web.BrowserSessionEndpoint`. Each entry needs a unique `"version"` string in printable ASCII without spaces.
+Built-in `Extensions` names are `"browser-control"`, `"disclosures"`, `"links"`, `"mediated-sign-in"`, `"operations"`, and `"ucp"`; custom extensions use a lowercase domain prefix (`example.com/name`, no port). `"mediated-sign-in"` requires enabled `OAuth` (v1 needs non-empty `fields` and `scopes`), while `"browser-control"` v1 and `"operations"` v3 with an `"endpoint"` require `Web.BrowserSessionEndpoint`. Each entry needs a unique `"version"` string in printable ASCII without spaces.
 
 `ProtocolVersion` defaults to `"1.0"` (the only version served here). On a single-host configuration, `SupportedVersions` maps other `major.minor` versions to distinct HTTPS document URLs on that serving host without `.` or `..` path segments.
 
@@ -128,6 +165,6 @@ Successful `GET` and `HEAD` responses (and `If-None-Match: *` `304`s) carry `Cac
 
 Run `go test -race ./...` and `go vet ./...`. All 50 [configuration conformance vectors](https://github.com/switchfrog/poppy-conformance/blob/main/vectors/config-vectors.json) live in `testdata/`, so unit tests run offline.
 
-Probe a running server with [poppy-conformance](https://github.com/switchfrog/poppy-conformance) and check your public HTTPS origin with the [official validator](https://personalagentprotocol.org/kit/company). Run live HTTP probes through your public-facing reverse proxy: on a bare Go server, a slash in `Host` triggers `net/http`'s `400` before any handler runs, and Go writes that error body even on `HEAD`, which Node's HTTP parser in `poppy-conformance` reports as data after `Connection: close`.
+Probe a running server with [poppy-conformance](https://github.com/switchfrog/poppy-conformance) (`npx poppy-conformance --url https://staging.example.com --host example.com`) and check your public HTTPS origin with the [official validator](https://personalagentprotocol.org/kit/company). Run live HTTP probes through your public-facing reverse proxy: on a bare Go server, a slash in `Host` triggers `net/http`'s `400` before any handler runs, and Go writes that error body even on `HEAD`, which Node's HTTP parser in `poppy-conformance` reports as data after `Connection: close`.
 
 [MIT license](LICENSE)

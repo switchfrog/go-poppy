@@ -1,6 +1,6 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "go-poppy",
-  "description": "Serve Personal Agent Protocol 1.0 discovery and OAuth protected resource metadata with Go's net/http.",
+  "description": "Serve Personal Agent Protocol (Poppy 1.0) discovery and RFC 9728 OAuth protected resource metadata with Go’s net/http.",
   "excludeFolders": [".github", "testdata"]
 }
